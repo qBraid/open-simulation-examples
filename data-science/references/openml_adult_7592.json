@@ -1,0 +1,63 @@
+{
+ "source": "OpenML task 7592 (adult, 10-fold stratified CV), area_under_roc_curve, all runs",
+ "url": "https://www.openml.org/t/7592",
+ "retrieved": "2026-12-15",
+ "n_runs": 13099,
+ "best": 0.9300069673827712,
+ "best_run": 10288865,
+ "p50": 0.842486096986028,
+ "p90_top10pct_bar": 0.9166574283503505,
+ "p99": 0.9269704669859833,
+ "best_by_flow_top10": [
+  {
+   "flow": "sklearn.pipeline.Pipeline",
+   "auc": 0.9300069673827712,
+   "run_id": 10288865
+  },
+  {
+   "flow": "automlbenchmark_tpot",
+   "auc": 0.9291084825608225,
+   "run_id": 10363948
+  },
+  {
+   "flow": "sklearn.model_selection._search.RandomizedSearchCV",
+   "auc": 0.9288987183845464,
+   "run_id": 10432600
+  },
+  {
+   "flow": "sklearn.model_selection._search_successive_halving.HalvingRandomSearchCV",
+   "auc": 0.9283057233994063,
+   "run_id": 10418719
+  },
+  {
+   "flow": "automlbenchmark_h2oautoml",
+   "auc": 0.9282936042594983,
+   "run_id": 10363351
+  },
+  {
+   "flow": "weka.A2DE",
+   "auc": 0.925081,
+   "run_id": 1664564
+  },
+  {
+   "flow": "weka.A1DE",
+   "auc": 0.922938,
+   "run_id": 1664458
+  },
+  {
+   "flow": "weka.FilteredClassifier_MultiSearch_LogitBoost_REPTree",
+   "auc": 0.919882,
+   "run_id": 1838085
+  },
+  {
+   "flow": "weka.BayesNet",
+   "auc": 0.918075,
+   "run_id": 1664630
+  },
+  {
+   "flow": "weka.DTNB",
+   "auc": 0.91778,
+   "run_id": 1810088
+  }
+ ]
+}

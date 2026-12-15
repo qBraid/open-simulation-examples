@@ -1,0 +1,118 @@
+{
+ "freq": "Hourly",
+ "series": 414,
+ "horizon": 48,
+ "mase_m": 24,
+ "threads": 2,
+ "stat_models_history_cap": null,
+ "statsforecast_seconds": 421.5,
+ "mlforecast_seconds": 15.3,
+ "ours": {
+  "Naive": {
+   "sMAPE": 43.003,
+   "MASE": 11.608,
+   "OWA": 3.593
+  },
+  "SeasonalNaive": {
+   "sMAPE": 13.912,
+   "MASE": 1.193,
+   "OWA": 0.628
+  },
+  "AutoETS": {
+   "sMAPE": 17.192,
+   "MASE": 1.606,
+   "OWA": 0.803
+  },
+  "AutoTheta": {
+   "sMAPE": 18.156,
+   "MASE": 2.456,
+   "OWA": 1.007
+  },
+  "CES": {
+   "sMAPE": 19.667,
+   "MASE": 1.178,
+   "OWA": 0.781
+  },
+  "MSTL": {
+   "sMAPE": 13.763,
+   "MASE": 1.102,
+   "OWA": 0.604
+  },
+  "LightGBM (mlforecast)": {
+   "sMAPE": 11.575,
+   "MASE": 1.442,
+   "OWA": 0.616
+  },
+  "Combo: AutoETS+AutoTheta+CES+MSTL": {
+   "sMAPE": 15.219,
+   "MASE": 1.346,
+   "OWA": 0.695
+  },
+  "Combo: stats+LightGBM": {
+   "sMAPE": 13.649,
+   "MASE": 1.242,
+   "OWA": 0.631
+  }
+ },
+ "published": {
+  "sNaive": {
+   "sMAPE": 13.912,
+   "MASE": 1.193,
+   "OWA": 0.627453623361059
+  },
+  "Naive2": {
+   "sMAPE": 18.383,
+   "MASE": 2.395,
+   "OWA": 1
+  },
+  "SES": {
+   "sMAPE": 18.094,
+   "MASE": 2.385,
+   "OWA": 0.9900517940181868
+  },
+  "Theta": {
+   "sMAPE": 18.138,
+   "MASE": 2.455,
+   "OWA": 1.0058623305979464
+  },
+  "Comb": {
+   "sMAPE": 22.053,
+   "MASE": 4.582,
+   "OWA": 1.5563966867364183
+  },
+  "Smyl (winner, ES-RNN)": {
+   "sMAPE": 9.328,
+   "MASE": 0.893,
+   "OWA": 0.4401427319445203
+  },
+  "Pawlikowski et al. (3rd)": {
+   "sMAPE": 9.611,
+   "MASE": 0.873,
+   "OWA": 0.44366469565406996
+  },
+  "Doornik, Hendry & Castle": {
+   "sMAPE": 8.913,
+   "MASE": 0.801,
+   "OWA": 0.4096484486835834
+  },
+  "Montero-Manso et al. (2nd, FFORMA)": {
+   "sMAPE": 11.506,
+   "MASE": 0.819,
+   "OWA": 0.48393339493907017
+  },
+  "best_submission": {
+   "user_id": 238,
+   "sMAPE": 8.913,
+   "MASE": 0.801,
+   "OWA": 0.4096484486835834
+  }
+ },
+ "bar_top10pct_owa": 0.4774306432931307,
+ "best_ours": {
+  "model": "MSTL",
+  "sMAPE": 13.763,
+  "MASE": 1.102,
+  "OWA": 0.604
+ },
+ "verdict": "not reached"
+}
