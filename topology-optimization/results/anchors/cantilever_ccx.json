@@ -1,0 +1,81 @@
+{
+ "anchor": "Cantilever static + modal (CalculiX C3D10)",
+ "bar_pct": 1.0,
+ "source": "Euler-Bernoulli and Timoshenko beam theory; Cowper (1966) shear coefficient; Blevins (1979) Table 8-1",
+ "targets": {
+  "deflection_EB_m": 0.0030476190476190473,
+  "deflection_Timoshenko_m": 0.0030534476190476187,
+  "f1_EB_hz": 41.77582977959699,
+  "f1_Timoshenko_hz": 41.6940022367889
+ },
+ "rows": [
+  {
+   "h": 0.025,
+   "dofs": 5661,
+   "tip_deflection_m": 0.003039328918150966,
+   "freqs_hz": [
+    41.82216,
+    41.8231,
+    259.1867,
+    259.1985
+   ],
+   "static_s": 3.2,
+   "modal_s": 4.3
+  },
+  {
+   "h": 0.0167,
+   "dofs": 20376,
+   "tip_deflection_m": 0.003040448891350086,
+   "freqs_hz": [
+    41.81159,
+    41.81274,
+    259.0426,
+    259.0495
+   ],
+   "static_s": 11.6,
+   "modal_s": 14.1
+  },
+  {
+   "h": 0.0125,
+   "dofs": 39669,
+   "tip_deflection_m": 0.0030414599898566,
+   "freqs_hz": [
+    41.80301,
+    41.80349,
+    258.9823,
+    258.9858
+   ],
+   "static_s": 26.6,
+   "modal_s": 37.4
+  },
+  {
+   "h": 0.01,
+   "dofs": 66750,
+   "tip_deflection_m": 0.0030419237717425256,
+   "freqs_hz": [
+    41.79875,
+    41.79884,
+    258.9532,
+    258.9541
+   ],
+   "static_s": 60.2,
+   "modal_s": 82.1
+  }
+ ],
+ "deflection": {
+  "got": 0.0030419237717425256,
+  "extrapolated": 0.0030424874480016934,
+  "observed_order": 2.690479420884275,
+  "err_vs_timoshenko_pct": -0.3774044536807032,
+  "err_vs_eb_pct": -0.18687623969836895,
+  "verdict": "PASS"
+ },
+ "f1": {
+  "got": 41.79875,
+  "extrapolated": 41.7927909726133,
+  "observed_order": 2.4170276569477047,
+  "err_vs_timoshenko_pct": 0.2512298114635693,
+  "err_vs_eb_pct": 0.054864787902316796,
+  "verdict": "PASS"
+ }
+}

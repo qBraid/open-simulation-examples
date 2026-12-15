@@ -300,14 +300,54 @@ publish frequency or anharmonicity (n/p).
 
 ## Reproduce
 
+### Setup: the qBraid `palace` environment (recommended)
+
 ```bash
-# 1. toolchain + Palace (about 24 min with -j3; about 5-8 min with -j16 on cpu-32v-128g)
+qbraid envs install palace_08wf2r      # Palace v0.20.0 + Open MPI 5 + gmsh, scikit-rf, pyvista; kernel "Python 3 [Palace]"
+PY=~/.qbraid/environments/<palace_id>/pyenv/bin/python NP=2 ./env/verify_env.sh
+```
+
+The env's `.pth` hook puts `palace`, `mpirun` and `mpiexec` on `PATH` for its
+Python, its Jupyter kernel and their subprocesses, and sets single-node Open MPI
+defaults (`env/palace-mpi.env`; your own exports win). In a plain terminal use
+`<pyenv>/bin/palace -np 2 config.json`, or `source <pyenv>/share/palace/palace-env.sh`.
+`verify_env.sh` runs the transmon (coarse) case below and writes the 8-check
+validation, Hamiltonian and dynamics to `results/palace-env/`.
+
+> **Verified 2026-12-15** (Palace v0.20.0, Open MPI 5.0.11, OpenBLAS 0.3.34; env
+> 1.6 GB, private upload `palace_08wf2r`). Subscription pod, 2 MPI ranks pinned to
+> 2 cores: solve 1270 s, peak 3.1 GB. Also passes from a relocated copy in a
+> clean shell with the build tree hidden, and through the Jupyter kernel.
+>
+> | check (`results/palace-env/`) | result |
+> |---|---|
+> | `validation.json`: vs an independent v0.20.0 build (`env/ref-v0.20.0`), default tolerances | 8/8, worst 3.9e-9 |
+> | `validation_palace_ci.json`: vs Palace's in-tree reference at Palace's CI rtol 1e-2 | 8/8, worst 6.9e-3 (Q_ext) |
+> | `validation_palace_ref_strict.json`: same reference at our 1e-4 frequency tolerance | 6/8: f 4.098326 vs 4.099115 GHz (1.9e-4), 5.603898 vs 5.603266 GHz (1.1e-4) |
+>
+> The in-tree reference has not changed since v0.18.1, which matched it to 9e-10;
+> v0.20.0 moved this case by about 2e-4 and Palace's CI only checks it at 1e-2.
+> Downstream: f01 3.9003 GHz (v0.18.1: 3.9010), alpha -212.8 MHz, chi -599.4 kHz.
+
+How it is packaged (`env/`): Palace is built with static dependencies
+(`BUILD_SHARED_LIBS=OFF`), its RPATH is rewritten to `$ORIGIN/../lib`, and the
+binary goes into `pyenv/share/palace/` together with a runtime-only copy of the
+exact Open MPI 5.0.11 / OpenBLAS / GCC runtime libraries it linked against.
+`OPAL_PREFIX` is set from `sys.prefix` at start-up, so nothing absolute is baked
+in. The pip gmsh wheel's missing X11/GLU libraries go into `pyenv/lib`. The
+commands are in the header of `env/package_env.sh`.
+
+### Fallback: build Palace from source
+
+Needed for another Palace version, aarch64, or a GPU build (no GPU env is shipped).
+Palace v0.20.0 needs **GCC 12 or newer** (`constexpr std::string` in
+`postoperatorcsv.cpp`); the conda-forge toolchain below has GCC 15.3.
+
+```bash
+# toolchain + Palace (92 min with -j2 on a shared pod; about 5-8 min with -j16 on cpu-32v-128g)
 export MAMBA_ROOT_PREFIX=/tmp/mamba
 micromamba create -y -p /tmp/envs/palace -f environment.yml
-PREFIX=/tmp/envs/palace BUILD=/tmp/build/palace JOBS=3 ./build_palace.sh
-
-# 2. everything else: run, validate, derive, simulate, compare, build viewer
-NP=3 ./run_all.sh
+PREFIX=/tmp/envs/palace BUILD=/tmp/build/palace JOBS=2 ./build_palace.sh
 ```
 
 Build gotchas, all handled in `build_palace.sh`:
@@ -318,14 +358,16 @@ Build gotchas, all handled in `build_palace.sh`:
   `--jobserver-style=pipe`.
 - The MPI wrappers are pointed at the conda compilers (`OMPI_CC`, `OMPI_CXX`,
   `OMPI_FC`) so every dependency uses one toolchain.
-- Build on a large scratch disk. The env is about 4.9 GB and the build tree
-  about 2.1 GB. On qBraid, use `/tmp` (overlay), not `$HOME`.
+- Build on a large scratch disk. The toolchain env is about 1.7 GB and the
+  build tree about 2.2 GB. On qBraid, use `/tmp` (overlay), not `$HOME`, and
+  delete the build tree once Palace is packaged.
 
-**Packaging as a qBraid environment (not done yet).** The installed
-`palace-x86_64.bin` has an absolute RPATH (`/tmp/envs/palace/lib`). It must
-be rewritten to `$ORIGIN/../lib` (`patchelf --set-rpath`) before the env can
-be relocated. The env has to ship its own Open MPI, because `palace -np N`
-calls `mpirun` from `PATH`. The compilers can be dropped from the runtime env.
+### Run the v1 pipeline
+
+```bash
+# run, validate, derive, simulate, compare, build viewer (source build layout)
+NP=2 ./run_all.sh
+```
 
 ## Honest limits
 

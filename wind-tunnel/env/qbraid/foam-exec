@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Dispatcher for OpenFOAM / MPICH tools in the qBraid `cfd` env. Each <pyenv>/bin/<tool> is a
+# relative symlink to ../share/cfd/foam-exec; the env is found from the symlink's directory,
+# the OpenFOAM variables are set, and the real binary in share/cfd/foam/bin is exec'd. Nothing
+# is absolute, so the env relocates (qBraid install moves it to a new <name>_<id>/ directory).
+_name=${0##*/}
+_bindir=$(cd -P -- "$(dirname -- "$0")" && pwd)
+. "$_bindir/../share/cfd/cfd-env.sh" "$(cd -P -- "$_bindir/.." && pwd)"
+unset _bindir
+exec "$CFD_FOAM/bin/$_name" "$@"

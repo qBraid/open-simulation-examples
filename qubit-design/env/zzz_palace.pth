@@ -1,0 +1,1 @@
+import palace_runtime; palace_runtime.setup()

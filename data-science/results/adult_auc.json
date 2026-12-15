@@ -1,0 +1,54 @@
+{
+ "task": "OpenML 7592 adult, 10-fold CV (OpenML splits)",
+ "n_rows": 48842,
+ "positive_rate": 0.23928176569346055,
+ "threads": 2,
+ "models": {
+  "logreg": {
+   "auc_pooled": 0.90534,
+   "auc_fold_mean": 0.90537,
+   "auc_fold_std": 0.00571,
+   "seconds": 13.0
+  },
+  "hgb": {
+   "auc_pooled": 0.9294,
+   "auc_fold_mean": 0.92946,
+   "auc_fold_std": 0.00408,
+   "seconds": 158.4
+  },
+  "lightgbm": {
+   "auc_pooled": 0.93028,
+   "auc_fold_mean": 0.93033,
+   "auc_fold_std": 0.00391,
+   "seconds": 294.8
+  },
+  "xgboost": {
+   "auc_pooled": 0.93017,
+   "auc_fold_mean": 0.93019,
+   "auc_fold_std": 0.00411,
+   "seconds": 380.9
+  },
+  "catboost": {
+   "auc_pooled": 0.93036,
+   "auc_fold_mean": 0.93038,
+   "auc_fold_std": 0.00374,
+   "seconds": 2107.2
+  },
+  "lightgbm_optuna": {
+   "auc_pooled": 0.93054,
+   "auc_fold_mean": 0.93057,
+   "auc_fold_std": 0.00372,
+   "seconds": 472.4,
+   "trials_per_fold": 10
+  }
+ },
+ "bar": {
+  "openml_top10pct_auc": 0.9166574283503505,
+  "openml_best_auc": 0.9300069673827712,
+  "openml_runs": 13099,
+  "retrieved": "2026-12-15"
+ },
+ "best_model": "lightgbm_optuna",
+ "verdict": "reached",
+ "gap_to_openml_best": -0.00053
+}

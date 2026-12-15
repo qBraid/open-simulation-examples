@@ -1,0 +1,108 @@
+{
+ "freq": "Daily",
+ "series": 4227,
+ "horizon": 14,
+ "mase_m": 1,
+ "threads": 2,
+ "stat_models_history_cap": 1000,
+ "statsforecast_seconds": 651.3,
+ "mlforecast_seconds": 32.3,
+ "ours": {
+  "Naive": {
+   "sMAPE": 3.045,
+   "MASE": 3.278,
+   "OWA": 1.0
+  },
+  "AutoETS": {
+   "sMAPE": 3.039,
+   "MASE": 3.238,
+   "OWA": 0.993
+  },
+  "AutoTheta": {
+   "sMAPE": 3.066,
+   "MASE": 3.25,
+   "OWA": 0.999
+  },
+  "CES": {
+   "sMAPE": 3.127,
+   "MASE": 3.292,
+   "OWA": 1.016
+  },
+  "LightGBM (mlforecast)": {
+   "sMAPE": 3.716,
+   "MASE": 4.045,
+   "OWA": 1.227
+  },
+  "Combo: AutoETS+AutoTheta+CES": {
+   "sMAPE": 3.026,
+   "MASE": 3.227,
+   "OWA": 0.989
+  },
+  "Combo: stats+LightGBM": {
+   "sMAPE": 3.103,
+   "MASE": 3.33,
+   "OWA": 1.017
+  }
+ },
+ "published": {
+  "sNaive": {
+   "sMAPE": 3.045,
+   "MASE": 3.278,
+   "OWA": 1
+  },
+  "Naive2": {
+   "sMAPE": 3.045,
+   "MASE": 3.278,
+   "OWA": 1
+  },
+  "SES": {
+   "sMAPE": 3.045,
+   "MASE": 3.281,
+   "OWA": 1.00045759609518
+  },
+  "Theta": {
+   "sMAPE": 3.053,
+   "MASE": 3.262,
+   "OWA": 0.9988731163922091
+  },
+  "Comb": {
+   "sMAPE": 2.98,
+   "MASE": 3.203,
+   "OWA": 0.9778868628093345
+  },
+  "Smyl (winner, ES-RNN)": {
+   "sMAPE": 3.17,
+   "MASE": 3.446,
+   "OWA": 1.0461508328900138
+  },
+  "Pawlikowski et al. (3rd)": {
+   "sMAPE": 2.452,
+   "MASE": 2.642,
+   "OWA": 0.8056168856215142
+  },
+  "Doornik, Hendry & Castle": {
+   "sMAPE": 3.053,
+   "MASE": 3.284,
+   "OWA": 1.0022288210901957
+  },
+  "Montero-Manso et al. (2nd, FFORMA)": {
+   "sMAPE": 3.097,
+   "MASE": 3.344,
+   "OWA": 1.0186057019428922
+  },
+  "best_submission": {
+   "user_id": 237,
+   "sMAPE": 2.452,
+   "MASE": 2.642,
+   "OWA": 0.8056168856215142
+  }
+ },
+ "bar_top10pct_owa": 0.985378234355323,
+ "best_ours": {
+  "model": "Combo: AutoETS+AutoTheta+CES",
+  "sMAPE": 3.026,
+  "MASE": 3.227,
+  "OWA": 0.989
+ },
+ "verdict": "close"
+}

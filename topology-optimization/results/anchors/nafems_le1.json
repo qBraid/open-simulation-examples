@@ -1,0 +1,63 @@
+{
+ "anchor": "NAFEMS LE1 elliptic membrane",
+ "quantity": "sigma_yy at D (2, 0), MPa",
+ "target": 92.7,
+ "bar_pct": 1.0,
+ "source": "NAFEMS, The Standard NAFEMS Benchmarks, rev. 3 (1990), LE1; Abaqus Benchmarks Manual 4.2.1",
+ "rows": [
+  {
+   "h": 0.2,
+   "fenicsx_syy": 90.19324331890579,
+   "fenicsx_dofs": 1608,
+   "fenicsx_s": 0.8,
+   "ccx_syy": 95.3123,
+   "ccx_dofs": 1134,
+   "ccx_loaded_faces": 24,
+   "ccx_s": 0.1
+  },
+  {
+   "h": 0.1,
+   "fenicsx_syy": 90.7117880531275,
+   "fenicsx_dofs": 5666,
+   "fenicsx_s": 0.4,
+   "ccx_syy": 93.4244,
+   "ccx_dofs": 3868,
+   "ccx_loaded_faces": 48,
+   "ccx_s": 0.6
+  },
+  {
+   "h": 0.05,
+   "fenicsx_syy": 92.12804883845048,
+   "fenicsx_dofs": 21122,
+   "fenicsx_s": 0.9,
+   "ccx_syy": 93.1887,
+   "ccx_dofs": 14380,
+   "ccx_loaded_faces": 96,
+   "ccx_s": 2.9
+  },
+  {
+   "h": 0.025,
+   "fenicsx_syy": 92.52383552739195,
+   "fenicsx_dofs": 82134,
+   "fenicsx_s": 5.4,
+   "ccx_syy": 93.085,
+   "ccx_dofs": 54386,
+   "ccx_loaded_faces": 190,
+   "ccx_s": 14.0
+  }
+ ],
+ "fenicsx": {
+  "got": 92.52383552739195,
+  "err_pct": -0.19003718727945032,
+  "observed_order": 1.8392919449787943,
+  "extrapolated": 92.67733976987954,
+  "verdict": "PASS"
+ },
+ "ccx": {
+  "got": 93.085,
+  "err_pct": 0.4153182308522016,
+  "observed_order": 1.1845358644369455,
+  "extrapolated": 93.00353265151514,
+  "verdict": "PASS"
+ }
+}

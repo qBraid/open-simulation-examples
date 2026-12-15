@@ -5,7 +5,7 @@
 #   JOBS    : parallel make jobs (keep low on a shared pod; the dependency
 #             superbuild peaks at ~1.5 GB RSS per job)
 set -euo pipefail
-PALACE_VERSION=${PALACE_VERSION:-v0.18.1}
+PALACE_VERSION=${PALACE_VERSION:-v0.20.0}   # needs GCC >= 12 (constexpr std::string)
 PREFIX=${PREFIX:-/tmp/envs/palace}
 BUILD=${BUILD:-/tmp/build/palace}
 JOBS=${JOBS:-3}
@@ -31,9 +31,11 @@ cmake .. \
   -DPALACE_WITH_SLEPC=ON \
   -DPALACE_WITH_ARPACK=OFF \
   -DPALACE_WITH_MAGMA=OFF \
-  -DPALACE_WITH_LIBXSMM=OFF \
-  -DPALACE_WITH_SUNDIALS=OFF \
-  -DPALACE_WITH_GSLIB=ON
+  -DPALACE_WITH_LIBXSMM=ON \
+  -DPALACE_WITH_SUNDIALS=ON \
+  -DPALACE_WITH_GSLIB=ON \
+  -DPALACE_WITH_MUMPS=OFF \
+  -DPALACE_WITH_STRUMPACK=OFF
 
 # conda-forge make 4.4 defaults to a fifo jobserver; gslib's sub-build calls the
 # system gmake 4.3, which cannot read it ("invalid --jobserver-auth"). Force pipes.

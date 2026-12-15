@@ -1,0 +1,85 @@
+{
+  "pass": true,
+  "reference": "independent Palace v0.20.0 build (env/ref-v0.20.0), validate.py default tolerances",
+  "tolerances": {
+    "f": 0.0001,
+    "Q": 0.02,
+    "p": 0.02,
+    "Qext": 0.02
+  },
+  "rows": [
+    {
+      "name": "qubit mode f (GHz)",
+      "run": "4.098326",
+      "ref": "4.098326",
+      "rel": "0.0e+00",
+      "rel_value": 0.0,
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "qubit mode Q",
+      "run": "18550",
+      "ref": "18550",
+      "rel": "1.9e-09",
+      "rel_value": 1.8614831720801286e-09,
+      "tol": 0.02,
+      "pass": true
+    },
+    {
+      "name": "qubit mode junction EPR p",
+      "run": "0.99192",
+      "ref": "0.99192",
+      "rel": "0.0e+00",
+      "rel_value": 0.0,
+      "tol": 0.02,
+      "pass": true
+    },
+    {
+      "name": "qubit mode Q_ext port 1",
+      "run": "3.284e+07",
+      "ref": "3.284e+07",
+      "rel": "1.0e-09",
+      "rel_value": 1.0342844516088328e-09,
+      "tol": 0.02,
+      "pass": true
+    },
+    {
+      "name": "resonator mode f (GHz)",
+      "run": "5.603898",
+      "ref": "5.603898",
+      "rel": "2.7e-12",
+      "rel_value": 2.676787737531863e-12,
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "resonator mode Q",
+      "run": "7922",
+      "ref": "7922",
+      "rel": "3.9e-09",
+      "rel_value": 3.876657809414926e-09,
+      "tol": 0.02,
+      "pass": true
+    },
+    {
+      "name": "resonator mode junction EPR p",
+      "run": "0.0014789",
+      "ref": "0.0014789",
+      "rel": "5.0e-11",
+      "rel_value": 5.0038102982469115e-11,
+      "tol": 0.02,
+      "pass": true
+    },
+    {
+      "name": "resonator mode Q_ext port 1",
+      "run": "2.8e+04",
+      "ref": "2.8e+04",
+      "rel": "1.9e-10",
+      "rel_value": 1.9284902120576855e-10,
+      "tol": 0.02,
+      "pass": true
+    }
+  ],
+  "note": "All 8 quantities within tolerance. Largest eigenfrequency deviation 2.7e-12 relative. Reference: independent Palace v0.20.0 build (env/ref-v0.20.0), validate.py default tolerances."
+}
