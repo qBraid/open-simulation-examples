@@ -1,0 +1,78 @@
+{
+ "anchor": "NAFEMS LE10 thick plate",
+ "quantity": "sigma_yy at D (2, 0, 0.3), MPa",
+ "target": -5.38,
+ "bar_pct": 5.0,
+ "source": "NAFEMS, The Standard NAFEMS Benchmarks, rev. 3 (1990), LE10; Davies, Fenner, Lewis, Background to Benchmarks, NAFEMS (1993) p. 77; Abaqus Benchmarks Manual 4.2.10",
+ "commercial_fine_mesh": {
+  "Abaqus C3D20": -5.64,
+  "Abaqus C3D20R": -5.53,
+  "Abaqus C3D10": -5.77,
+  "COMSOL": -5.72,
+  "OptiStruct Hex20": -5.58
+ },
+ "rows": [
+  {
+   "h": 0.3,
+   "h_near_D": 0.09999999999999999,
+   "fenicsx_syy": -5.365944695955645,
+   "fenicsx_dofs": 8580,
+   "fenicsx_s": 40.3,
+   "fenicsx_midline_dofs": 33,
+   "ccx_syy": -5.43544,
+   "ccx_dofs": 8580,
+   "ccx_loaded_faces": 216,
+   "ccx_s": 7.3
+  },
+  {
+   "h": 0.2,
+   "h_near_D": 0.06666666666666667,
+   "fenicsx_syy": -5.393345631746521,
+   "fenicsx_dofs": 19212,
+   "fenicsx_s": 16.5,
+   "fenicsx_midline_dofs": 49,
+   "ccx_syy": -5.41426,
+   "ccx_dofs": 19212,
+   "ccx_loaded_faces": 467,
+   "ccx_s": 19.0
+  },
+  {
+   "h": 0.14,
+   "h_near_D": 0.04666666666666667,
+   "fenicsx_syy": -5.3603100053113435,
+   "fenicsx_dofs": 50565,
+   "fenicsx_s": 57.0,
+   "fenicsx_midline_dofs": 69,
+   "ccx_syy": -5.38724,
+   "ccx_dofs": 50565,
+   "ccx_loaded_faces": 948,
+   "ccx_s": 73.8
+  },
+  {
+   "h": 0.1,
+   "h_near_D": 0.03333333333333333,
+   "fenicsx_syy": -5.36933722170094,
+   "fenicsx_dofs": 123543,
+   "fenicsx_s": 205.3,
+   "fenicsx_midline_dofs": 97,
+   "ccx_syy": -5.38161,
+   "ccx_dofs": 123543,
+   "ccx_loaded_faces": 1814,
+   "ccx_s": 379.1
+  }
+ ],
+ "fenicsx": {
+  "got": -5.36933722170094,
+  "err_pct": -0.19819290518698543,
+  "observed_order": 3.637324495925194,
+  "extrapolated": -5.373098118151075,
+  "verdict": "PASS"
+ },
+ "ccx": {
+  "got": -5.38161,
+  "err_pct": 0.029925650557627016,
+  "observed_order": 4.397471470970075,
+  "extrapolated": -5.379949873429474,
+  "verdict": "PASS"
+ }
+}
