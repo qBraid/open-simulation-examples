@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-15",
+ "case": "wind-tunnel/cylinder2d, laminar Re = 100, inlet 20D, side walls ±30D, fine mesh (35156 cells), linearUpwind, maxCo 0.8",
+ "command": "T1=120 bash wind-tunnel/cylinder2d/run.sh fine /tmp/runs-env/cyl_x20_lu 1 30 20",
+ "env": "qBraid env cfd (cfd_7e2yfe), installed copy at ~/.qbraid/environments/cfd_x701; tools resolved by the env's dispatchers, no LD_PRELOAD, no etc/bashrc",
+ "machine": "qBraid subscription pod (4 vCPU, shared with three other agents), 1 rank (serial)",
+ "t_end": 135.0,
+ "results": [
+  {
+   "window": [
+    80.006,
+    135.0
+   ],
+   "cycles": 8,
+   "St": 0.1655,
+   "St_cycle_std": 0.00014,
+   "Cd": 1.3467,
+   "Cl_rms": 0.2358,
+   "Cl_amp": 0.3355,
+   "primary": true
+  },
+  {
+   "window": [
+    100.003,
+    135.0
+   ],
+   "cycles": 5,
+   "St": 0.1656,
+   "St_cycle_std": 2e-05,
+   "Cd": 1.3477,
+   "Cl_rms": 0.2371,
+   "Cl_amp": 0.3355
+  }
+ ],
+ "bands": {
+  "St": [
+   0.164,
+   0.166
+  ],
+  "Cd": [
+   1.33,
+   1.35
+  ]
+ },
+ "verdict": {
+  "St": "inside",
+  "Cd": "inside"
+ },
+ "previous": {
+  "date": "2026-10-01",
+  "env": "micromamba environment.yml, 2 ranks",
+  "St": 0.1655,
+  "Cd": 1.3463
+ },
+ "timing": {
+  "leg1_t0_120": {
+   "ExecutionTime_s": 2474.37,
+   "ClockTime_s": 3776
+  },
+  "leg2_t120_135": {
+   "ExecutionTime_s": 366.53,
+   "ClockTime_s": 571
+  },
+  "script_wall_s": 4367
+ },
+ "cut": "nothing beyond the documented shortest configuration (T1=120 instead of the default 185); the run is serial, not the 2 ranks of the 2026-10-01 run"
+}

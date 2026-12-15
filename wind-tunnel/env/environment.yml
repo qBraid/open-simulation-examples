@@ -1,6 +1,7 @@
 # cfd-stack: OpenFOAM v2412 + gmsh + pyvista, as verified on 2026-09-30.
 # Create:  micromamba create -p <prefix> -f environment.yml
-# About 3.4 GB installed. Put it on the overlay (/tmp) or package it as a qBraid env, not in $HOME.
+# About 3.4 GB installed. Put it on the overlay (/tmp), not in $HOME. On qBraid, prefer the packaged
+# `cfd` environment (requirements-qbraid.txt + environment-native.yml + build_qbraid_env.sh).
 name: cfd
 channels:
   - conda-forge

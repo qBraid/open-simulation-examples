@@ -1,0 +1,17 @@
+# Native side of the qBraid `cfd` environment: OpenFOAM v2412 + MPICH from conda-forge, plus
+# the four X/GL libraries the pip gmsh wheel needs and the qBraid image lacks.
+# build_qbraid_env.sh copies this prefix into <pyenv>/share/cfd/foam. The Python side
+# (gmsh, pyvista, ...) is requirements-qbraid.txt.
+# For a plain micromamba env without qBraid, use environment.yml instead.
+name: cfd-native
+channels:
+  - conda-forge
+dependencies:
+  - openfoam=2412
+  - mpich=4.3.2
+  # for the pip gmsh wheel (libgmsh NEEDs these; copied into <pyenv>/lib)
+  - libglu
+  - libopengl
+  - xorg-libxcursor
+  - xorg-libxft
+  - xorg-libxinerama

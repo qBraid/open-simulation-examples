@@ -165,6 +165,22 @@ three.js 0.170 loads from jsDelivr; everything else is in the file.
 
 ## Reproduce
 
+On qBraid, install the `cfd` environment (OpenFOAM v2412, MPICH, gmsh, pyvista; about 2.3 GB)
+and activate it. It wires OpenFOAM by itself, so drop the `cfd` prefix from the commands below:
+
+```bash
+qbraid envs install cfd_7e2yfe && qbraid envs activate cfd
+T1=120 bash wind-tunnel/cylinder2d/run.sh fine /tmp/runs/cyl_x20_lu 1 30 20   # serial, ~41 min CPU
+python wind-tunnel/cylinder2d/analyze.py /tmp/runs/cyl_x20_lu 80                 # St, Cd
+```
+
+Re-verified on that env on 2026-12-15: St 0.1655, Cd 1.3467 (bands 0.164-0.166 and 1.33-1.35;
+`results/validation_env.json`), plus the clean-shell, kernel, relocation and pitzDaily checks in
+`results/env_cfd.json`. `mpirun` needs no `LD_PRELOAD` there; the scripts add it only in a micromamba env.
+
+`env/build_qbraid_env.sh` rebuilds that environment from `env/requirements-qbraid.txt` (pip side) and
+`env/environment-native.yml` (OpenFOAM side). Without qBraid, use the micromamba env from `env/environment.yml`:
+
 ```bash
 export MAMBA_ROOT_PREFIX=/tmp/mamba
 micromamba create -p /tmp/envs/cfd -f wind-tunnel/env/environment.yml        # ~1 min, 4.2 GB, keep it on /tmp
@@ -193,8 +209,10 @@ qbraid-canvas wind-tunnel/viewer.html --title "Virtual wind tunnel"
 ### Traps, all handled in the scripts
 
 - **Parallel runs die in `conda-forge::openfoam=2412`** with "The dummy Pstream
-  library cannot be used in parallel mode". The binaries carry an RPATH to the
-  dummy library. Fix:
+  library cannot be used in parallel mode". The binaries' RPATH lists
+  `lib/sys-mpich` before `lib/dummy`, and the package ships no `lib/sys-mpich`.
+  The qBraid `cfd` env adds `lib/sys-mpich -> mpich-3.3`, so nothing is needed
+  there. In the micromamba env the scripts preload the MPICH build:
   `mpirun -genv LD_PRELOAD $CONDA_PREFIX/lib/mpich-3.3/libPstream.so ...`
 - **No `etc/caseDicts`**, so snappyHexMesh can't include `meshQualityDict`. The
   quality controls are inlined in the case.
