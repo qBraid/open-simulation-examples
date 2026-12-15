@@ -5,9 +5,10 @@ dependencies:
   - cxx-compiler
   - c-compiler
   - fortran-compiler
-  - cmake>=3.24
+  - cmake>=3.24,<4
   - make
   - git
+  - patchelf
   - pkg-config
   - openmpi=5
   - openblas

@@ -2,9 +2,9 @@
 name: em-qhw-stack
 description: Design and simulate superconducting quantum hardware (transmons, resonators, CPW, filters) with open-source electromagnetics on qBraid, including surface-loss (TLS) participation and a predicted T1. AWS Palace for 3D finite-element eigenmode, driven and electrostatic runs, energy-participation quantization into a circuit Hamiltonian, numerical simulation of that Hamiltonian, and comparison with real IBM device parameters. Use when asked to design a qubit or resonator, compute mode frequencies, Q or participation ratios, replace HFSS or Sonnet with open tools, or turn a chip layout into a Hamiltonian.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   status: "provisional"
-  verified: "2026-10-01"
+  verified: "2026-12-15"
 ---
 
 # Electromagnetics for quantum hardware (em-qhw-stack)
@@ -23,17 +23,25 @@ git clone --depth 1 https://github.com/qBraid/open-simulation-examples
 
 All script paths below are relative to that repo. Read `qubit-design/README.md` before improvising.
 
-## 1. Getting Palace onto qBraid
+## 1. Environment
 
-No qBraid environment exists for Palace yet. Check `qbraid envs available` for one first. Otherwise build it as below, then package it with the manage-environments skill for reuse.
+Install the qBraid environment (kernel **Python 3 [Palace]** included):
 
+- `qbraid envs install palace_08wf2r`: **palace** (CPU, x86_64): AWS Palace v0.20.0 with its own Open MPI 5.0.11 and OpenBLAS, plus gmsh 4.15 (Python), scikit-rf, numpy/scipy/matplotlib, meshio and pyvista. 1.6 GB on disk (Palace plus the MPI runtime is 342 MB; most of the rest is VTK for pyvista).
+
+Its `.pth` hook puts `palace`, `mpirun` and `mpiexec` on `PATH` for the env's Python, the Jupyter kernel and any subprocess. In a terminal, call `<env>/pyenv/bin/palace` directly or `source <env>/pyenv/share/palace/palace-env.sh`. No `LD_LIBRARY_PATH` is needed. It sets single-node Open MPI defaults (`btl=self,sm,tcp`, hwthreads as slots, oversubscribe, no UCX/InfiniBand), and any variable you export yourself takes precedence. Re-check the install with `qubit-design/env/verify_env.sh`: it runs Palace's transmon (coarse) on 2 ranks (about 21 min), checks 8 quantities against a v0.20.0 baseline and Palace's regression reference, then derives the Hamiltonian and dynamics.
+
+Verified 2026-12-15 on the subscription pod, 2 MPI ranks: transmon (coarse) solve 21 min (1270 s), peak 3.1 GB, also from a relocated copy in a clean shell with the build tree hidden. 8/8 quantities match an independent v0.20.0 build to 4e-9 (`qubit-design/env/ref-v0.20.0`); 8/8 are within Palace's own CI tolerance (rtol 1e-2) of its in-tree reference. **Against that reference at our 1e-4 frequency tolerance only 6/8 pass:** v0.20.0 gives 4.098326 / 5.603898 GHz against 4.099115 / 5.603266 GHz (1.9e-4 / 1.1e-4). The reference file is unchanged since v0.18.1, which matched it to 9e-10, so this is a Palace version change, not the packaging. Not yet tested: a fresh `qbraid envs install` on another pod.
+
+**Fallback: build from source** (an aarch64 instance, a GPU build, or another Palace version). Package the result with `qubit-design/env/package_env.sh` and the manage-environments skill.
+
+- **Compiler: GCC 12 or newer.** v0.20.0 uses `constexpr std::string` (`postoperatorcsv.cpp`), so the image's older system GCC fails. Use conda-forge compilers.
 - **No binary exists anywhere we checked:** not on conda-forge or PyPI, and no release assets. The routes are Spack (`spack install palace`) or the CMake superbuild, which fetches METIS, hypre, SuperLU_DIST, PETSc/SLEPc, MFEM, libCEED and GSLIB itself. We use the superbuild with conda-forge compilers, OpenMPI 5 and OpenBLAS: `qubit-design/build_palace.sh` and `qubit-design/environment.yml`.
 - **Build on local disk (`/tmp`), never in `$HOME`.** The env reaches about 5 GB and the build tree about 2 GB; the home disk is small. `/tmp` is wiped on restart, so package the result before relying on it across instances.
-- **Build time:** about 24 min with `-j3`, peak anonymous memory under 6 GB; about 5–8 min with `-j16` on `cpu-32v-128g` ($0.16–0.26).
+- **Build time:** v0.20.0 took 92 min with `-j2` on a shared pod (v0.18.1: about 24 min with `-j3`), peak anonymous memory under 6 GB; about 5–8 min with `-j16` on `cpu-32v-128g` ($0.16–0.26).
 - **Gotcha: make jobserver mismatch.** conda-forge `make` 4.4 uses a fifo jobserver; the GSLIB sub-build calls the system `gmake` 4.3, which fails with `invalid --jobserver-auth string 'fifo:...'`. Fix: `make -j N --jobserver-style=pipe`.
 - **Gotcha: MPI compiler wrappers.** Export `CC=mpicc CXX=mpicxx FC=mpifort` and point `OMPI_CC/OMPI_CXX/OMPI_FC` at the conda compilers. Otherwise the dependency builds pick up the system gcc and link against a mismatched libstdc++.
-- **Relocatability (open issue for packaging):** `palace-x86_64.bin` carries an absolute RPATH to the build prefix. Rewrite it to `$ORIGIN/../lib` with `patchelf --set-rpath` before packaging. The env must also ship its own OpenMPI (the `palace -np N` wrapper calls `mpirun` from `PATH`).
-- **Fast Palace on a fresh instance:** copy the `ldd` closure of an already-built `palace-x86_64.bin` plus OpenMPI's plugin directories (79 MB compressed) to the same absolute prefix. This skips the superbuild on any instance with the same image. Use `tar -C <prefix>` with relative paths; `./` segments in library paths break naive tarballs.
+- **Relocatability:** `palace-x86_64.bin` carries an absolute RPATH to the build prefix. `package_env.sh` rewrites it to `$ORIGIN/../lib` with `patchelf`, ships Open MPI and OpenBLAS from a runtime-only conda prefix (same builds Palace linked against; no compilers), sets `OPAL_PREFIX`, `PMIX_PREFIX` and `PRTE_PREFIX` from the hook (with only `OPAL_PREFIX`, PMIx still looks for its plugins in the build prefix: it works on the build machine and fails once the build tree is gone), and builds Palace with `BUILD_SHARED_LIBS=OFF` so only libCEED/libxsmm, MPI and BLAS remain shared. The pip gmsh wheel also needs `libGLU`, `libOpenGL`, `libXcursor`, `libXft` and `libXinerama`, which the image lacks; they go into `pyenv/lib`.
 
 ## 2. Decision rules
 
@@ -53,7 +61,7 @@ No qBraid environment exists for Palace yet. Check `qbraid envs available` for o
 
 ## 3. Validate before interpreting
 
-Run Palace's own transmon first: `bash build_palace.sh` (`PREFIX`, `BUILD`, `JOBS` overridable), then `palace -np 3 transmon_coarse.json` (Palace's `examples/transmon`, unchanged except ParaView output on), then `python validate.py`. It compares `eig.csv`, `port-EPR.csv` and `port-Q.csv` with Palace's regression reference (`test/data/regression/ref/transmon/transmon_coarse`). Frequencies must match to at least 1e-4 relative; if they don't, stop. Verified 2026-09-30: 8/8 checks pass (f to 9e-10 / 2e-7), eigenmode solve 39.8 min on 3 ranks, peak 3.4 GB.
+Run Palace's own transmon first: with the env, `PY=<pyenv>/bin/python NP=2 qubit-design/env/verify_env.sh` does all of this; from source, `bash build_palace.sh` (`PREFIX`, `BUILD`, `JOBS` overridable), then `palace -np 2 transmon_coarse.json` (Palace's `examples/transmon`, unchanged except ParaView output on), then `python validate.py`. It compares `eig.csv`, `port-EPR.csv` and `port-Q.csv` with Palace's regression reference (`test/data/regression/ref/transmon/transmon_coarse`). Frequencies must match to at least 1e-4 relative; if they don't, stop. Verified 2026-09-30 with v0.18.1: 8/8 checks pass (f to 9e-10 / 2e-7), eigenmode solve 39.8 min on 3 ranks, peak 3.4 GB. With v0.20.0 compare against `env/ref-v0.20.0` (see section 1): Palace's in-tree reference was not regenerated and v0.20.0 sits 1.9e-4 off it.
 
 ## 4. From design to Hamiltonian to simulation
 
@@ -98,8 +106,10 @@ Pick a profile from `qbraid compute list`, launch it through the qbraid-cloud-or
 |---|---|---|
 | Electrostatic points, full-chip eigenmode | `cpu-32v-128g` ($1.92/h) | 5–17 min per eigenmode iteration on 10 ranks |
 | AMR run or a finer mesh, 32 ranks | `cpu-32v-128g` | 20–40 min, under $1.50 |
-| GPU Palace (`PALACE_WITH_CUDA=ON`, optionally cuDSS) | `gpu-a100-sxm` | build plus run about 1 h, about $2.50; check the driver first (qbraid-cloud-orchestration) |
+| GPU Palace (`PALACE_WITH_CUDA=ON`, optionally cuDSS) | `gpu-a100-sxm` | build plus run about 1 h, about $2.50; check the driver first (qbraid-cloud-orchestration). No GPU env is shipped: build from source |
 | Design sweep (claw length against chi, pad gap against alpha) | one run per instance, fanned out | about $5 for 16 designs, then a surrogate |
+
+**GPU note (measured 2026-12-14, not shipped as an env).** Palace v0.20.0 built with CUDA 12.8 and cuDSS 1.0 on a GH200 (aarch64) ran the transmon AMR case (2 iterations) in **410 s on 1 GPU against 1240 s on 72 Grace cores (3.0x)**, with identical eigenvalues, 4.401767 / 5.707783 GHz. Without cuDSS the GPU run took 633 s (the coarse direct solve drops from 208 s to 2 s with cuDSS). The AMS/AMG preconditioner is about 72% of the GPU time, so that is where further speed-up has to come from. On small cases the GPU does not pay: uniform refinement x1 was 498 s on 1 GPU + cuDSS against 384 s on 72 cores. Use one rank per GPU; 4 ranks on 1 GPU was slower. Note the coarse mesh is about 7% off the AMR frequencies, so use AMR for accuracy.
 
 ## Quantum: the short answer
 
@@ -109,6 +119,8 @@ For the full answer and the experiment protocol, use the **quantum-readiness** s
 
 ## Verification stamp
 
+- 2026-12-15: qBraid env `palace` (`palace_08wf2r`, publication requested 2026-12-16; fresh cloud install verified the same day): Palace v0.20.0 superbuild (conda-forge GCC 15.3, Open MPI 5.0.11, OpenBLAS 0.3.34), build 92 min at `-j2`. Transmon (coarse) on 2 ranks: 1270 s, peak 3.1 GB; 8/8 vs an independent v0.20.0 build (4e-9), 8/8 at Palace CI tolerance, 6/8 at 1e-4 vs the v0.18.1-era in-tree reference. Relocation (moved copy, build tree hidden, clean env) and Jupyter-kernel tests pass. $0. Results: `qubit-design/results/palace-env/`.
+- 2026-12-14: GPU numbers from a GH200 (Palace 0.20 + CUDA 12.8 + cuDSS 1.0), from the palace-bench runs; not re-run here.
 - 2026-09-30: Palace v0.18.1 superbuild (conda-forge GCC 15.3, OpenMPI 5, OpenBLAS) on the subscription pod; build 24 min (`-j3`), reference transmon 8/8 checks, $0.
 - 2026-10-01: surface-loss pipeline (electrostatics, 14 sweep points plus finals, 2–3 min each on 2–8 ranks; scikit-fem 11 edge model) and three full-chip eigenmode iterations on 10 ranks of a `cpu-32v-128g` (DeviceLayout.jl 1.8.0, Julia 1.12).
 - About 1.2 core-hours in total, roughly $1 of instance time. Full results: `qubit-design/README.md`.
