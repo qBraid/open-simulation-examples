@@ -3,7 +3,7 @@
 # Usage: run.sh <coarse|fine> <workdir> [nprocs] [half_width] [inlet_dist]
 # Env: SCHEME=linearUpwind|linear (convection, default linearUpwind), MAXCO (default 0.8),
 #      T1 (end of the spin-up leg, default 185; the recorded leg is always 15 time units)
-# Needs the cfd env active (OpenFOAM v2412 + python-gmsh from conda-forge).
+# Needs the cfd env active: the qBraid env `cfd`, or the micromamba env from env/environment.yml.
 set -euo pipefail
 LEVEL=$1; WORK=$2; NP=${3:-1}; HW=${4:-10}; XIN=${5:-10}
 SCHEME=${SCHEME:-linearUpwind}; MAXCO=${MAXCO:-0.8}; T1=${T1:-185}
@@ -20,10 +20,12 @@ foamDictionary constant/polyMesh/boundary -entry entry0/cylinder/type -set wall 
 checkMesh > log.checkMesh
 # conda-forge openfoam=2412 links the *dummy* Pstream via RPATH, so "-parallel" dies with
 # "The dummy Pstream library cannot be used in parallel mode". LD_LIBRARY_PATH cannot
-# override an RPATH; preloading the MPICH build of libPstream does.
-PSTREAM="$CONDA_PREFIX/lib/mpich-3.3/libPstream.so"
+# override an RPATH; preloading the MPICH build of libPstream does (micromamba env).
+# The qBraid cfd env fixes the RPATH target itself (lib/sys-mpich -> mpich-3.3): no preload.
+PSTREAM="${CONDA_PREFIX:-}/lib/mpich-3.3/libPstream.so"
+PRELOAD=(); if [ -n "${CONDA_PREFIX:-}" ] && [ -f "$PSTREAM" ]; then PRELOAD=(-genv LD_PRELOAD "$PSTREAM"); fi
 run() {  # serial or MPI
-  if [ "$NP" -gt 1 ]; then mpirun -np "$NP" -genv LD_PRELOAD "$PSTREAM" pimpleFoam -parallel > "$1" 2>&1; else pimpleFoam > "$1" 2>&1; fi
+  if [ "$NP" -gt 1 ]; then mpirun -np "$NP" "${PRELOAD[@]}" pimpleFoam -parallel > "$1" 2>&1; else pimpleFoam > "$1" 2>&1; fi
 }
 if [ "$NP" -gt 1 ]; then sed -i "s/numberOfSubdomains .*/numberOfSubdomains $NP;/" system/decomposeParDict; decomposePar -force > log.decompose; fi
 # leg 1: develop the vortex street (t = 0..T1)

@@ -1,0 +1,73 @@
+{
+ "date": "2026-12-15",
+ "env": {
+  "name": "cfd",
+  "slug": "cfd_7e2yfe",
+  "visibility": "private",
+  "kernel": "Python 3 [cfd]",
+  "size_on_disk": "2.3 GB (du -sh of ~/.qbraid/environments/cfd_<id>)",
+  "native": "conda-forge openfoam=2412, mpich=4.3.2 (under pyenv/share/cfd/foam)",
+  "python": "3.12.3; gmsh 4.15.2, pyvista 0.49.0, vtk 9.6.2, meshio 5.3.5, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, ipykernel 7.4.0",
+  "build": "wind-tunnel/env/build_qbraid_env.sh"
+ },
+ "checks": {
+  "note": "Each check ran twice: on the installed env, and on a copy of pyenv at a fresh path with the build prefix (/tmp/cfd-native) renamed away. Every check runs from `env -i HOME=... PATH=/usr/bin:/bin`.",
+  "clean_shell_absolute_path": {
+   "tools": [
+    "blockMesh",
+    "simpleFoam",
+    "pimpleFoam",
+    "gmshToFoam",
+    "checkMesh",
+    "foamDictionary",
+    "decomposePar",
+    "mpirun"
+   ],
+   "installed": "pass",
+   "relocated": "pass"
+  },
+  "activate_then_by_name": {
+   "installed": "pass",
+   "relocated": "pass"
+  },
+  "python_hook_subprocess_and_imports": {
+   "what": "WM_PROJECT_DIR from sys.prefix; subprocess blockMesh/simpleFoam/pimpleFoam/gmshToFoam -help; gmsh 2D mesh; pyvista; meshio",
+   "installed": "pass",
+   "relocated": "pass"
+  },
+  "jupyter_kernel": {
+   "what": "ipykernel_launcher from the env's python via jupyter_client; subprocess blockMesh; import gmsh, pyvista, meshio",
+   "installed": "pass",
+   "relocated": "pass"
+  },
+  "mpi_2_ranks": {
+   "what": "pitzDaily, scotch into 2, 10 SIMPLE iterations, mpirun -np 2 simpleFoam -parallel, no LD_PRELOAD; log shows nProcs : 2",
+   "installed": "pass",
+   "relocated": "pass"
+  },
+  "fresh_install_other_pod": "not run"
+ },
+ "pitzDaily": {
+  "tutorial": "$FOAM_TUTORIALS/incompressible/simpleFoam/pitzDaily, unmodified, serial",
+  "cells": 12225,
+  "converged": "SIMPLE solution converged in 281 iterations (residualControl p 1e-2, U and k/epsilon 1e-3)",
+  "final_initial_residuals": {
+   "Ux": 0.000121693,
+   "p": 0.000785893
+  },
+  "runs": [
+   {
+    "where": "installed env",
+    "ExecutionTime_s": 8.56,
+    "ClockTime_s": 102,
+    "note": "nice -n 10 on a shared pod during another agent's parallel C++ build"
+   },
+   {
+    "where": "relocated copy",
+    "ExecutionTime_s": 8.37,
+    "ClockTime_s": 101,
+    "note": "same conditions"
+   }
+  ]
+ }
+}

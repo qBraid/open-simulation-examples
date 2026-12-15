@@ -10,8 +10,9 @@ set -euo pipefail
 WORK=$1; NP=${2:-1}
 SLANT=${SLANT:-35}; LEVEL=${LEVEL:-medium}; GROUND=${GROUND:-fixed}; ITERS=${ITERS:-1000}
 HERE=$(cd "$(dirname "$0")" && pwd)
-PSTREAM="$CONDA_PREFIX/lib/mpich-3.3/libPstream.so"   # see cylinder2d/run.sh
-par() { if [ "$NP" -gt 1 ]; then mpirun -np "$NP" -genv LD_PRELOAD "$PSTREAM" "$@" -parallel; else "$@"; fi; }
+PSTREAM="${CONDA_PREFIX:-}/lib/mpich-3.3/libPstream.so"   # see cylinder2d/run.sh (not needed in the qBraid cfd env)
+PRELOAD=(); if [ -n "${CONDA_PREFIX:-}" ] && [ -f "$PSTREAM" ]; then PRELOAD=(-genv LD_PRELOAD "$PSTREAM"); fi
+par() { if [ "$NP" -gt 1 ]; then mpirun -np "$NP" "${PRELOAD[@]}" "$@" -parallel; else "$@"; fi; }
 if [ "${RESUME:-0}" != 1 ]; then
   rm -rf "$WORK"; mkdir -p "$WORK"; cp -r "$HERE/case/." "$WORK/"; cd "$WORK"
   case $LEVEL in coarse) B="66 11 14";; medium) B="88 15 18";; fine) B="117 20 24";; xfine) B="156 27 32";; *) echo "bad LEVEL"; exit 2;; esac
